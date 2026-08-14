@@ -1,0 +1,303 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>유튜브 영상 제작 연간 일정표</title>
+    <style>
+        body { font-family: 'Malgun Gothic', sans-serif; background: #f1f5f9; margin: 0; padding: 20px; color: #1e293b; user-select: none; }
+        .main-container { max-width: 1000px; margin: auto; }
+        
+        .top-bar { position: sticky; top: 10px; z-index: 1000; background: white; padding: 15px 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); margin-bottom: 25px; display: flex; justify-content: space-between; align-items: center; }
+        .top-bar h2 { margin: 0; font-size: 20px; font-weight: bold; }
+        
+        .btn-add { background: #2563eb; color: white; border: none; padding: 10px 18px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 14px; display: none; }
+        .btn-add:hover { background: #1d4ed8; }
+        
+        .legend { display: flex; gap: 12px; font-weight: bold; font-size: 13px; align-items: center; flex-wrap: wrap; }
+        .badge { width: 12px; height: 12px; border-radius: 3px; display: inline-block; margin-right: 4px; }
+        .bg-req { background: #3b82f6; } 
+        .bg-draft { background: #f97316; } 
+        .bg-shoot { background: #8b5cf6; } 
+        .bg-pub { background: #22c55e; }
+
+        .month-card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); margin-bottom: 30px; }
+        .month-title { font-size: 18px; font-weight: bold; margin-bottom: 15px; text-align: center; color: #0f172a; border-bottom: 2px solid #f1f5f9; padding-bottom: 8px; }
+        
+        .calendar { display: grid; grid-template-columns: repeat(7, 1fr); border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden; }
+        .header { background: #f8fafc; padding: 8px; text-align: center; font-weight: bold; font-size: 13px; border-bottom: 1px solid #e2e8f0; }
+        .sun { color: #ef4444; } .sat { color: #2563eb; }
+        
+        .cell { min-height: 95px; border-right: 1px solid #f1f5f9; border-bottom: 1px solid #f1f5f9; padding: 6px; background: white; font-size: 12px; position: relative; transition: background 0.1s; }
+        .cell.admin-mode { cursor: pointer; }
+        .cell.admin-mode:hover { background: #f8fafc; }
+        .cell.drag-over { background: #e0f2fe !important; border: 2px dashed #0284c7; }
+        .cell:nth-child(7n) { border-right: none; }
+        .empty { background: #fafafa; cursor: default; }
+        .day-num { font-weight: bold; color: #475569; display: block; margin-bottom: 4px; pointer-events: none; }
+
+        .tag { font-size: 11px; padding: 4px 6px; border-radius: 4px; color: white; margin-top: 3px; font-weight: bold; display: flex; justify-content: space-between; align-items: center; word-break: break-all; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+        .tag.admin-mode { cursor: grab; }
+        .tag-req { background: #3b82f6; border: 1.5px solid #3b82f6; }
+        .tag-draft { background: #f97316; border: 1.5px solid #f97316; }
+        .tag-shoot { background: #8b5cf6; border: 1.5px solid #8b5cf6; }
+        .tag-pub { background: #22c55e; border: 1.5px solid #22c55e; }
+
+        .tag-shorts { background: #ffffff !important; }
+        .tag-shorts.tag-req { color: #2563eb; border-color: #3b82f6; }
+        .tag-shorts.tag-draft { color: #ea580c; border-color: #f97316; }
+        .tag-shorts.tag-shoot { color: #7c3aed; border-color: #8b5cf6; }
+        .tag-shorts.tag-pub { color: #16a34a; border-color: #22c55e; }
+
+        .del-btn { margin-left: 4px; cursor: pointer; opacity: 0.7; font-weight: normal; font-size: 10px; display: none; }
+        .del-btn:hover { opacity: 1; font-weight: bold; color: #ef4444; }
+
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); z-index: 2000; justify-content: center; align-items: center; }
+        .modal { background: white; padding: 25px; border-radius: 12px; width: 330px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+        .modal h3 { margin-top: 0; font-size: 18px; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; font-size: 12px; font-weight: bold; margin-bottom: 5px; color: #475569; }
+        .form-group input, .form-group select { width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; }
+        .modal-btns { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; }
+        .btn-cancel { background: #e2e8f0; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; }
+        .btn-save { background: #2563eb; color: white; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; }
+        .btn-delete-modal { background: #ef4444; color: white; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<div class="main-container">
+    <div class="top-bar">
+        <div>
+            <h2>🗓️ 유튜브 영상 제작 연간 일정표</h2>
+            <div class="legend" style="margin-top: 5px;">
+                <div><span class="badge bg-req"></span>구성안 요청</div>
+                <div><span class="badge bg-draft"></span>1차 수령</div>
+                <div><span class="badge bg-shoot"></span>촬영</div>
+                <div><span class="badge bg-pub"></span>게시 완료</div>
+            </div>
+        </div>
+        <button class="btn-add" id="main-add-btn" onclick="openModalForAdd()">+ 일정 직접 추가</button>
+    </div>
+
+    <div id="calendar-list"></div>
+</div>
+
+<div class="modal-overlay" id="modal">
+    <div class="modal">
+        <h3 id="modal-title">📌 일정 관리</h3>
+        <input type="hidden" id="evt-id">
+        <div class="form-group">
+            <label>영상 제목</label>
+            <input type="text" id="evt-title">
+        </div>
+        <div class="form-group">
+            <label>영상 유형</label>
+            <select id="evt-category">
+                <option value="쇼츠">📱 쇼츠</option>
+                <option value="기획영상">🎬 기획영상</option>
+                <option value="라이브">🔴 라이브</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>일정 구분</label>
+            <select id="evt-type">
+                <option value="req">구성안 요청일</option>
+                <option value="draft">1차 영상 수령일</option>
+                <option value="shoot">촬영일</option>
+                <option value="pub">게시일자</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>날짜</label>
+            <input type="date" id="evt-date">
+        </div>
+        <div class="modal-btns">
+            <button class="btn-delete-modal" id="btn-modal-delete" onclick="deleteFromModal()">삭제</button>
+            <div>
+                <button class="btn-cancel" onclick="closeModal()">취소</button>
+                <button class="btn-save" onclick="saveEvent()">저장</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const isAdmin = urlParams.get('admin') === '1';
+
+    // 기존 데이터 및 신규 키 지원
+    let events = JSON.parse(localStorage.getItem('youtube_schedule_db')) || JSON.parse(localStorage.getItem('video_schedules_db_v2')) || [];
+
+    const startYear = 2026;
+    const startMonth = 8;
+    let draggedEvtId = null;
+
+    if (isAdmin) {
+        document.getElementById('main-add-btn').style.display = 'block';
+    }
+
+    function renderCalendars() {
+        const container = document.getElementById('calendar-list');
+        container.innerHTML = '';
+
+        let y = startYear;
+        let m = startMonth;
+
+        for (let i = 0; i < 12; i++) {
+            const card = document.createElement('div');
+            card.className = 'month-card';
+            
+            let html = `<div class="month-title">${y}년 ${m}월</div><div class="calendar">`;
+            html += `<div class="header sun">일</div><div class="header">월</div><div class="header">화</div><div class="header">수</div><div class="header">목</div><div class="header">금</div><div class="header sat">토</div>`;
+
+            const firstDay = new Date(y, m - 1, 1);
+            const startDayIdx = firstDay.getDay(); 
+            const lastDate = new Date(y, m, 0).getDate();
+
+            for (let e = 0; e < startDayIdx; e++) {
+                html += `<div class="cell empty"></div>`;
+            }
+
+            for (let d = 1; d <= lastDate; d++) {
+                const dateStr = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                
+                const dayEvts = events.filter(e => e.date === dateStr);
+                let evtsHtml = '';
+                dayEvts.forEach(e => {
+                    let typeClass = 'tag-req';
+                    if(e.type === 'draft') { typeClass = 'tag-draft'; }
+                    if(e.type === 'shoot') { typeClass = 'tag-shoot'; }
+                    if(e.type === 'pub') { typeClass = 'tag-pub'; }
+
+                    const isShorts = e.category === '쇼츠' ? 'tag-shorts' : '';
+                    const adminClass = isAdmin ? 'admin-mode' : '';
+                    const delBtnStyle = isAdmin ? 'style="display:inline;"' : '';
+
+                    evtsHtml += `
+                        <div class="tag ${typeClass} ${isShorts} ${adminClass}" 
+                             draggable="${isAdmin}" 
+                             ondragstart="${isAdmin ? `handleDragStart(event, ${e.id})` : ''}"
+                             onclick="${isAdmin ? `openModalForEdit(event, ${e.id})` : ''}">
+                            <span>${e.title}</span>
+                            <span class="del-btn" ${delBtnStyle} onclick="deleteEvent(event, ${e.id})">✖</span>
+                        </div>
+                    `;
+                });
+
+                const cellAdminClass = isAdmin ? 'admin-mode' : '';
+                html += `<div class="cell ${cellAdminClass}" 
+                              data-date="${dateStr}"
+                              ondragover="${isAdmin ? 'handleDragOver(event)' : ''}"
+                              ondragleave="${isAdmin ? 'handleDragLeave(event)' : ''}"
+                              ondrop="${isAdmin ? `handleDrop(event, '${dateStr}')` : ''}"
+                              onclick="${isAdmin ? `openModalForAdd('${dateStr}')` : ''}">
+                            <span class="day-num">${d}</span>
+                            ${evtsHtml}
+                         </div>`;
+            }
+
+            html += `</div>`;
+            card.innerHTML = html;
+            container.appendChild(card);
+
+            m++;
+            if (m > 12) { m = 1; y++; }
+        }
+    }
+
+    function handleDragStart(e, id) { draggedEvtId = id; e.dataTransfer.setData('text/plain', id); }
+    function handleDragOver(e) { e.preventDefault(); e.currentTarget.classList.add('drag-over'); }
+    function handleDragLeave(e) { e.currentTarget.classList.remove('drag-over'); }
+    function handleDrop(e, targetDate) {
+        e.preventDefault();
+        e.currentTarget.classList.remove('drag-over');
+        if (draggedEvtId) {
+            const evt = events.find(item => item.id === draggedEvtId);
+            if (evt) {
+                evt.date = targetDate;
+                saveToStorage();
+                renderCalendars();
+            }
+            draggedEvtId = null;
+        }
+    }
+
+    function openModalForAdd(dateStr = '') {
+        document.getElementById('modal-title').innerText = '📌 새 일정 등록';
+        document.getElementById('evt-id').value = '';
+        document.getElementById('evt-title').value = '';
+        document.getElementById('evt-category').value = '쇼츠';
+        document.getElementById('evt-type').value = 'req';
+        document.getElementById('evt-date').value = dateStr || new Date().toISOString().substring(0, 10);
+        document.getElementById('btn-modal-delete').style.display = 'none';
+        document.getElementById('modal').style.display = 'flex';
+    }
+
+    function openModalForEdit(e, id) {
+        e.stopPropagation();
+        const evt = events.find(item => item.id === id);
+        if (!evt) return;
+
+        document.getElementById('modal-title').innerText = '✏️ 일정 수정';
+        document.getElementById('evt-id').value = evt.id;
+        document.getElementById('evt-title').value = evt.title;
+        document.getElementById('evt-category').value = evt.category;
+        document.getElementById('evt-type').value = evt.type;
+        document.getElementById('evt-date').value = evt.date;
+        document.getElementById('btn-modal-delete').style.display = 'block';
+        document.getElementById('modal').style.display = 'flex';
+    }
+
+    function closeModal() { document.getElementById('modal').style.display = 'none'; }
+
+    function saveEvent() {
+        const id = document.getElementById('evt-id').value;
+        const title = document.getElementById('evt-title').value.trim();
+        const category = document.getElementById('evt-category').value;
+        const type = document.getElementById('evt-type').value;
+        const date = document.getElementById('evt-date').value;
+
+        if (!title || !date) return alert('제목과 날짜를 입력하세요.');
+
+        if (id) {
+            const evt = events.find(item => item.id == id);
+            if (evt) { evt.title = title; evt.category = category; evt.type = type; evt.date = date; }
+        } else {
+            events.push({ id: Date.now(), title, category, type, date });
+        }
+
+        saveToStorage();
+        closeModal();
+        renderCalendars();
+    }
+
+    function deleteEvent(e, id) {
+        e.stopPropagation();
+        if (confirm('이 일정을 삭제하시겠습니까?')) {
+            events = events.filter(evt => evt.id !== id);
+            saveToStorage();
+            renderCalendars();
+        }
+    }
+
+    function deleteFromModal() {
+        const id = document.getElementById('evt-id').value;
+        if (id && confirm('삭제하시겠습니까?')) {
+            events = events.filter(evt => evt.id != id);
+            saveToStorage();
+            closeModal();
+            renderCalendars();
+        }
+    }
+
+    function saveToStorage() {
+        localStorage.setItem('youtube_schedule_db', JSON.stringify(events));
+    }
+
+    renderCalendars();
+</script>
+
+</body>
+</html>
